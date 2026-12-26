@@ -1,0 +1,191 @@
+{
+  "name": "WardWatch | Protected Read-only Synthetic Snapshot",
+  "nodes": [
+    {
+      "id": "e9d04b6b-8ac1-4302-b25c-bfe191ac90bb",
+      "name": "Protected snapshot GET",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "wardwatch-simulation-dashboard",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://YOUR_PRIVATE_DASHBOARD_ORIGIN.example"
+        }
+      },
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "16caee89-51f3-42a7-b2e6-8720b59ff354"
+    },
+    {
+      "id": "930a6e41-9c1b-430b-a06d-9c72a14f8e3a",
+      "name": "Read isolated case rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NEW_SYNTHETIC_WORKBOOK_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Cases",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "position": [
+        260,
+        240
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "af53f2cb-8300-42de-87fc-c1cb214fab9e",
+      "name": "Read isolated audit",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NEW_SYNTHETIC_WORKBOOK_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Audit",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "position": [
+        520,
+        240
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "38c8518e-d687-4a2e-af2a-142abde8534f",
+      "name": "Minimize fictional snapshot",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const allowed=[{\"caseId\":\"SIM-001\",\"observationId\":\"OBS-001\",\"ward\":\"Ward A\",\"observedAt\":\"2026-12-26T09:00:00Z\",\"scenarioLabel\":\"REVIEW_FLAG\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario is marked for simulated staff review.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-002\",\"observationId\":\"OBS-002\",\"ward\":\"Ward A\",\"observedAt\":\"2026-12-26T09:06:00Z\",\"scenarioLabel\":\"ROUTINE_DEMO\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario has a routine demo label; no clinical interpretation is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-003\",\"observationId\":\"OBS-003\",\"ward\":\"Ward B\",\"observedAt\":\"2026-12-26T09:12:00Z\",\"scenarioLabel\":\"INCOMPLETE_RECORD\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This mock scenario has incomplete information; request record completion in the simulated queue. No risk inference is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-004\",\"observationId\":\"OBS-004\",\"ward\":\"Ward B\",\"observedAt\":\"2026-12-26T09:18:00Z\",\"scenarioLabel\":\"REVIEW_FLAG\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario is marked for simulated staff review.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-005\",\"observationId\":\"OBS-005\",\"ward\":\"Ward C\",\"observedAt\":\"2026-12-26T09:24:00Z\",\"scenarioLabel\":\"ROUTINE_DEMO\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario has a routine demo label; no clinical interpretation is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-006\",\"observationId\":\"OBS-006\",\"ward\":\"Ward C\",\"observedAt\":\"2026-12-26T09:30:00Z\",\"scenarioLabel\":\"REVIEW_FLAG\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario is marked for simulated staff review.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-007\",\"observationId\":\"OBS-007\",\"ward\":\"Ward A\",\"observedAt\":\"2026-12-26T09:36:00Z\",\"scenarioLabel\":\"INCOMPLETE_RECORD\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This mock scenario has incomplete information; request record completion in the simulated queue. No risk inference is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-008\",\"observationId\":\"OBS-008\",\"ward\":\"Ward B\",\"observedAt\":\"2026-12-26T09:42:00Z\",\"scenarioLabel\":\"ROUTINE_DEMO\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario has a routine demo label; no clinical interpretation is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"}];\nconst rows=$('Read isolated case rows').all().map(i=>i.json),ar=$input.all().map(i=>i.json);\nconst time=v=>typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}T/.test(v)&&!Number.isNaN(Date.parse(v))?v:null;\nconst cases=[];\nfor(const f of allowed){\n const r=rows.find(x=>x.caseId===f.caseId&&x.observationId===f.observationId);\n if(!r||!['PENDING_REVIEW','ACKNOWLEDGED','REVIEWED'].includes(r.queueStatus)||!time(r.receivedAt))continue;\n if(r.queueStatus!=='PENDING_REVIEW'&&!time(r.acknowledgedAt))continue;\n if(r.queueStatus==='REVIEWED'&&!time(r.reviewedAt))continue;\n cases.push({...f,queueStatus:r.queueStatus,reviewed:r.queueStatus==='REVIEWED',notificationStatus:'SIMULATED_ONLY',acknowledgedAt:time(r.acknowledgedAt),reviewedAt:time(r.reviewedAt)});\n}\nconst eventDetails={FIXTURE_ACCEPTED:'Preassigned fixture accepted and mock notification queued.',ACKNOWLEDGED:'Mock reviewer acknowledged administrative item.',REVIEWED:'Mock administrative review completed.',DUPLICATE_OBSERVATION:'Duplicate fixture rejected.',INVALID_SYNTHETIC_REQUEST:'Invalid synthetic request rejected.',INVALID_REVIEW_TRANSITION:'Invalid review transition rejected.',FIXTURE_STORAGE_MISMATCH:'Fixture storage mismatch.'};\nconst audit=ar.filter(r=>Object.hasOwn(eventDetails,r.action)&&time(r.at)&&typeof r.eventId==='string'&&/^(SIM-\\d{3}-(FIXTURE_ACCEPTED|ACKNOWLEDGED|REVIEWED)|REJECT-\\d+)$/.test(r.eventId)&&(!r.caseId||allowed.some(f=>f.caseId===r.caseId))).map(r=>({eventId:r.eventId,caseId:r.caseId||'',action:r.action,at:time(r.at),detail:eventDetails[r.action]}));\nconst counts={total:cases.length,pending:cases.filter(c=>c.queueStatus==='PENDING_REVIEW').length,acknowledged:cases.filter(c=>c.queueStatus==='ACKNOWLEDGED').length,reviewed:cases.filter(c=>c.reviewed).length,incomplete:cases.filter(c=>c.scenarioLabel==='INCOMPLETE_RECORD').length,simulatedNotifications:cases.length,rejected:audit.filter(e=>e.eventId.startsWith('REJECT-')).length};\nreturn [{json:{mode:'SIMULATION_ONLY',generatedAt:new Date().toISOString(),notice:'Fictional workflow simulation; no clinical use, patient monitoring, triage, diagnosis or treatment.',cases,audit,notifications:cases.map(c=>({caseId:c.caseId,status:'SIMULATED_ONLY',channel:'NONE',sent:false})),counts,summarySource:'DETERMINISTIC_TEMPLATE',liveProviderConnected:false}}];"
+      },
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "id": "7876bd5b-b329-45ee-955b-9b4329a5ce98",
+      "name": "Return protected snapshot",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "private, no-store"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "id": "9da414f3-9524-4977-adf6-350dd9588d3d",
+      "name": "Private read-only snapshot",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Protected synthetic dashboard snapshot\nReturns only predefined case labels, administrative queue states and allowlisted audit events. No external sends, real records or clinical advice.",
+        "width": 1600,
+        "height": 220,
+        "color": 5
+      },
+      "position": [
+        -30,
+        -30
+      ]
+    }
+  ],
+  "connections": {
+    "Protected snapshot GET": {
+      "main": [
+        [
+          {
+            "node": "Read isolated case rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read isolated case rows": {
+      "main": [
+        [
+          {
+            "node": "Read isolated audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read isolated audit": {
+      "main": [
+        [
+          {
+            "node": "Minimize fictional snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Minimize fictional snapshot": {
+      "main": [
+        [
+          {
+            "node": "Return protected snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "active": false
+}

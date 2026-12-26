@@ -1,0 +1,302 @@
+{
+  "mode": "SIMULATION_ONLY",
+  "generatedAt": "2026-12-26T16:09:02.889Z",
+  "notice": "Fictional workflow simulation; no clinical use, patient monitoring, triage, diagnosis or treatment.",
+  "cases": [
+    {
+      "caseId": "SIM-001",
+      "observationId": "OBS-001",
+      "ward": "Ward A",
+      "observedAt": "2026-12-26T09:00:00Z",
+      "scenarioLabel": "REVIEW_FLAG",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This predefined scenario is marked for simulated staff review.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "ACKNOWLEDGED",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": "2026-12-26T16:08:04.590Z",
+      "reviewedAt": null
+    },
+    {
+      "caseId": "SIM-002",
+      "observationId": "OBS-002",
+      "ward": "Ward A",
+      "observedAt": "2026-12-26T09:06:00Z",
+      "scenarioLabel": "ROUTINE_DEMO",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This predefined scenario has a routine demo label; no clinical interpretation is performed.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "REVIEWED",
+      "reviewed": true,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": "2026-12-26T16:08:16.069Z",
+      "reviewedAt": "2026-12-26T16:08:43.924Z"
+    },
+    {
+      "caseId": "SIM-003",
+      "observationId": "OBS-003",
+      "ward": "Ward B",
+      "observedAt": "2026-12-26T09:12:00Z",
+      "scenarioLabel": "INCOMPLETE_RECORD",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This mock scenario has incomplete information; request record completion in the simulated queue. No risk inference is performed.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "PENDING_REVIEW",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": null,
+      "reviewedAt": null
+    },
+    {
+      "caseId": "SIM-004",
+      "observationId": "OBS-004",
+      "ward": "Ward B",
+      "observedAt": "2026-12-26T09:18:00Z",
+      "scenarioLabel": "REVIEW_FLAG",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This predefined scenario is marked for simulated staff review.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "ACKNOWLEDGED",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": "2026-12-26T16:08:35.671Z",
+      "reviewedAt": null
+    },
+    {
+      "caseId": "SIM-005",
+      "observationId": "OBS-005",
+      "ward": "Ward C",
+      "observedAt": "2026-12-26T09:24:00Z",
+      "scenarioLabel": "ROUTINE_DEMO",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This predefined scenario has a routine demo label; no clinical interpretation is performed.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "PENDING_REVIEW",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": null,
+      "reviewedAt": null
+    },
+    {
+      "caseId": "SIM-006",
+      "observationId": "OBS-006",
+      "ward": "Ward C",
+      "observedAt": "2026-12-26T09:30:00Z",
+      "scenarioLabel": "REVIEW_FLAG",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This predefined scenario is marked for simulated staff review.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "PENDING_REVIEW",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": null,
+      "reviewedAt": null
+    },
+    {
+      "caseId": "SIM-007",
+      "observationId": "OBS-007",
+      "ward": "Ward A",
+      "observedAt": "2026-12-26T09:36:00Z",
+      "scenarioLabel": "INCOMPLETE_RECORD",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This mock scenario has incomplete information; request record completion in the simulated queue. No risk inference is performed.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "PENDING_REVIEW",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": null,
+      "reviewedAt": null
+    },
+    {
+      "caseId": "SIM-008",
+      "observationId": "OBS-008",
+      "ward": "Ward B",
+      "observedAt": "2026-12-26T09:42:00Z",
+      "scenarioLabel": "ROUTINE_DEMO",
+      "labelSource": "PREASSIGNED_FIXTURE",
+      "summary": "This predefined scenario has a routine demo label; no clinical interpretation is performed.",
+      "summarySource": "DETERMINISTIC_TEMPLATE",
+      "queueStatus": "PENDING_REVIEW",
+      "reviewed": false,
+      "notificationStatus": "SIMULATED_ONLY",
+      "acknowledgedAt": null,
+      "reviewedAt": null
+    }
+  ],
+  "audit": [
+    {
+      "eventId": "SIM-001-FIXTURE_ACCEPTED",
+      "caseId": "SIM-001",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:05:10.299Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "REJECT-147",
+      "caseId": "SIM-001",
+      "action": "DUPLICATE_OBSERVATION",
+      "at": "2026-12-26T16:05:17.501Z",
+      "detail": "Duplicate fixture rejected."
+    },
+    {
+      "eventId": "REJECT-148",
+      "caseId": "",
+      "action": "INVALID_SYNTHETIC_REQUEST",
+      "at": "2026-12-26T16:05:40.855Z",
+      "detail": "Invalid synthetic request rejected."
+    },
+    {
+      "eventId": "REJECT-149",
+      "caseId": "",
+      "action": "INVALID_SYNTHETIC_REQUEST",
+      "at": "2026-12-26T16:05:46.116Z",
+      "detail": "Invalid synthetic request rejected."
+    },
+    {
+      "eventId": "REJECT-150",
+      "caseId": "SIM-001",
+      "action": "INVALID_REVIEW_TRANSITION",
+      "at": "2026-12-26T16:06:08.162Z",
+      "detail": "Invalid review transition rejected."
+    },
+    {
+      "eventId": "SIM-002-FIXTURE_ACCEPTED",
+      "caseId": "SIM-002",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:06:17.751Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-003-FIXTURE_ACCEPTED",
+      "caseId": "SIM-003",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:06:36.251Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-004-FIXTURE_ACCEPTED",
+      "caseId": "SIM-004",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:06:43.976Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-005-FIXTURE_ACCEPTED",
+      "caseId": "SIM-005",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:07:01.813Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-006-FIXTURE_ACCEPTED",
+      "caseId": "SIM-006",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:07:13.015Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-007-FIXTURE_ACCEPTED",
+      "caseId": "SIM-007",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:07:33.759Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-008-FIXTURE_ACCEPTED",
+      "caseId": "SIM-008",
+      "action": "FIXTURE_ACCEPTED",
+      "at": "2026-12-26T16:07:44.941Z",
+      "detail": "Preassigned fixture accepted and mock notification queued."
+    },
+    {
+      "eventId": "SIM-001-ACKNOWLEDGED",
+      "caseId": "SIM-001",
+      "action": "ACKNOWLEDGED",
+      "at": "2026-12-26T16:08:04.590Z",
+      "detail": "Mock reviewer acknowledged administrative item."
+    },
+    {
+      "eventId": "SIM-002-ACKNOWLEDGED",
+      "caseId": "SIM-002",
+      "action": "ACKNOWLEDGED",
+      "at": "2026-12-26T16:08:16.069Z",
+      "detail": "Mock reviewer acknowledged administrative item."
+    },
+    {
+      "eventId": "SIM-004-ACKNOWLEDGED",
+      "caseId": "SIM-004",
+      "action": "ACKNOWLEDGED",
+      "at": "2026-12-26T16:08:35.671Z",
+      "detail": "Mock reviewer acknowledged administrative item."
+    },
+    {
+      "eventId": "SIM-002-REVIEWED",
+      "caseId": "SIM-002",
+      "action": "REVIEWED",
+      "at": "2026-12-26T16:08:43.924Z",
+      "detail": "Mock administrative review completed."
+    }
+  ],
+  "notifications": [
+    {
+      "caseId": "SIM-001",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-002",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-003",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-004",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-005",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-006",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-007",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    },
+    {
+      "caseId": "SIM-008",
+      "status": "SIMULATED_ONLY",
+      "channel": "NONE",
+      "sent": false
+    }
+  ],
+  "counts": {
+    "total": 8,
+    "pending": 5,
+    "acknowledged": 2,
+    "reviewed": 1,
+    "incomplete": 2,
+    "simulatedNotifications": 8,
+    "rejected": 4
+  },
+  "summarySource": "DETERMINISTIC_TEMPLATE",
+  "liveProviderConnected": false
+}

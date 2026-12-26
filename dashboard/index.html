@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="WardWatch is an isolated synthetic workflow demonstration, not for clinical use."><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"><title>WardWatch | Review queue demo</title><link rel="stylesheet" href="app.css"><script defer src="app.js"></script></head>
+<body><a class="skip" href="#main">Skip to contents</a>
+<div class="warning" role="note"><span class="warn-mark" aria-hidden="true">◈</span> <strong>Demonstration using synthetic data — not for clinical use</strong><span class="warn-extra">No patient data · No live alerts</span></div>
+<div class="layout">
+<aside class="sidebar" aria-label="Workspace navigation">
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><div>WardWatch<span>WORKFLOW LAB</span></div></div>
+<div class="sidebar-caption">DEMO WORKSPACE</div><nav aria-label="Main views">
+<button data-nav="overview" class="nav active"><span aria-hidden="true">▦</span>Overview</button>
+<button data-nav="queue" class="nav"><span aria-hidden="true">≡</span>Review queue <b id="nav-count"></b></button>
+<button data-nav="audit" class="nav"><span aria-hidden="true">◷</span>Activity log</button>
+<button data-nav="about" class="nav"><span aria-hidden="true">ⓘ</span>About simulation</button>
+</nav>
+<div class="sidebar-bottom"><div class="mode"><span class="mode-dot"></span><strong>Simulation only</strong><p>Review actions stay in this browser. Nothing is sent.</p></div><button id="reset" class="reset" title="Restore the original synthetic fixtures; removes this session's review actions">Reset demo</button><small>Yantrr Studio / Demo product</small></div>
+</aside>
+<main id="main" tabindex="-1"><header class="top"><div><div class="crumb">Workflow lab <span>/</span> <span id="crumb">Overview</span></div><h1 id="heading">Review workspace</h1><p id="subheading">A sample workflow for recording manual review of fictional cases.</p></div><div class="top-right"><span class="session">SESSION ONLY</span><span class="avatar" aria-hidden="true">WW</span></div></header>
+<div id="content"></div><footer>WardWatch · Synthetic workflow demonstration. No clinical decisions, diagnoses, treatment or real notifications.</footer></main>
+</div>
+<div class="overlay" hidden id="overlay"></div><section class="drawer" hidden id="drawer" role="dialog" aria-modal="true" aria-labelledby="detail-title"><header><div><div class="eyebrow">SYNTHETIC RECORD</div><h2 id="detail-title"></h2></div><button id="close" class="icon-button" aria-label="Close record details">×</button></header><div id="detailBody"></div></section>
+<div id="toast" role="status" aria-live="polite" class="toast" hidden></div></body></html>

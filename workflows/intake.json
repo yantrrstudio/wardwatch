@@ -1,0 +1,380 @@
+{
+  "name": "WardWatch | Protected Synthetic Intake and Review",
+  "nodes": [
+    {
+      "id": "a740a937-99e9-47e9-b432-85b6d6885853",
+      "name": "Protected synthetic POST",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "wardwatch-simulation-intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "91a0d629-4e4c-4d3c-9258-f52ed0ec9298"
+    },
+    {
+      "id": "8bbb4e97-e0bb-40a7-a85c-30451a1f91c2",
+      "name": "Validate synthetic request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const allowed=[{\"caseId\":\"SIM-001\",\"observationId\":\"OBS-001\",\"ward\":\"Ward A\",\"observedAt\":\"2026-12-26T09:00:00Z\",\"scenarioLabel\":\"REVIEW_FLAG\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario is marked for simulated staff review.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-002\",\"observationId\":\"OBS-002\",\"ward\":\"Ward A\",\"observedAt\":\"2026-12-26T09:06:00Z\",\"scenarioLabel\":\"ROUTINE_DEMO\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario has a routine demo label; no clinical interpretation is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-003\",\"observationId\":\"OBS-003\",\"ward\":\"Ward B\",\"observedAt\":\"2026-12-26T09:12:00Z\",\"scenarioLabel\":\"INCOMPLETE_RECORD\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This mock scenario has incomplete information; request record completion in the simulated queue. No risk inference is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-004\",\"observationId\":\"OBS-004\",\"ward\":\"Ward B\",\"observedAt\":\"2026-12-26T09:18:00Z\",\"scenarioLabel\":\"REVIEW_FLAG\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario is marked for simulated staff review.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-005\",\"observationId\":\"OBS-005\",\"ward\":\"Ward C\",\"observedAt\":\"2026-12-26T09:24:00Z\",\"scenarioLabel\":\"ROUTINE_DEMO\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario has a routine demo label; no clinical interpretation is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-006\",\"observationId\":\"OBS-006\",\"ward\":\"Ward C\",\"observedAt\":\"2026-12-26T09:30:00Z\",\"scenarioLabel\":\"REVIEW_FLAG\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario is marked for simulated staff review.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-007\",\"observationId\":\"OBS-007\",\"ward\":\"Ward A\",\"observedAt\":\"2026-12-26T09:36:00Z\",\"scenarioLabel\":\"INCOMPLETE_RECORD\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This mock scenario has incomplete information; request record completion in the simulated queue. No risk inference is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"},{\"caseId\":\"SIM-008\",\"observationId\":\"OBS-008\",\"ward\":\"Ward B\",\"observedAt\":\"2026-12-26T09:42:00Z\",\"scenarioLabel\":\"ROUTINE_DEMO\",\"labelSource\":\"PREASSIGNED_FIXTURE\",\"summary\":\"This predefined scenario has a routine demo label; no clinical interpretation is performed.\",\"summarySource\":\"DETERMINISTIC_TEMPLATE\"}];\nconst body=$input.first().json.body;\nconst valid=body&&typeof body==='object'&&!Array.isArray(body)&&Object.keys(body).length===3&&Object.keys(body).every(k=>['mode','action','caseId'].includes(k))&&body.mode==='SIMULATION_ONLY'&&['intake','acknowledge','review'].includes(body.action)&&typeof body.caseId==='string'&&allowed.some(f=>f.caseId===body.caseId);\nreturn [{json:valid?{valid:true,action:body.action,fixture:allowed.find(f=>f.caseId===body.caseId)}:{valid:false}}];"
+      },
+      "position": [
+        260,
+        240
+      ]
+    },
+    {
+      "id": "76c309d2-4869-460c-aaa6-ae13bd8763a7",
+      "name": "Read isolated case rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NEW_SYNTHETIC_WORKBOOK_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Cases",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "position": [
+        520,
+        240
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "id": "b8360e36-bc9d-495f-90d6-3e7f3e924134",
+      "name": "Decide review transition",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const req=$('Validate synthetic request').first().json;\nconst rows=$input.all().map(i=>i.json);\nconst now=new Date().toISOString();\nconst fail=(status,action,detail,caseId='')=>({status,write:false,result:{mode:'SIMULATION_ONLY',ok:false,error:action},event:{eventId:'REJECT-'+$execution.id,caseId,action,at:now,detail}});\nif(!req.valid)return [{json:fail(400,'INVALID_SYNTHETIC_REQUEST','Invalid request; no supplied payload saved.')}];\nconst f=req.fixture;const r=rows.find(x=>x.caseId===f.caseId);\nif(!r||r.observationId!==f.observationId)return [{json:fail(409,'FIXTURE_STORAGE_MISMATCH','Predefined fixture row unavailable.',f.caseId)}];\nconst status=r.queueStatus;\nconst draft='SIMULATED ONLY: review predefined fixture '+f.caseId+'. No clinical assessment or delivery.';\nconst row={...f,queueStatus:'PENDING_REVIEW',reviewed:'NO',notificationStatus:'SIMULATED_ONLY',acknowledgedAt:'',reviewedAt:'',receivedAt:now,notificationDraft:draft};\nlet action='FIXTURE_ACCEPTED',detail='Preassigned synthetic record stored; mock review notification queued.';\nif(req.action==='intake'){\n if(status!=='NOT_RECEIVED')return [{json:fail(409,'DUPLICATE_OBSERVATION','Fixture already received; no duplicate row created.',f.caseId)}];\n} else {\n if(!['PENDING_REVIEW','ACKNOWLEDGED','REVIEWED'].includes(status))return [{json:fail(409,'INVALID_REVIEW_TRANSITION','Intake required before administrative review.',f.caseId)}];\n const validTime=v=>typeof v==='string'&&/^\\d{4}-\\d{2}-\\d{2}T/.test(v)&&!Number.isNaN(Date.parse(v));\n if(!validTime(r.receivedAt))return [{json:fail(409,'FIXTURE_STORAGE_MISMATCH','Missing safe receipt timestamp.',f.caseId)}];\n row.receivedAt=r.receivedAt;\n if(req.action==='acknowledge'){\n  if(status!=='PENDING_REVIEW')return [{json:fail(409,'INVALID_REVIEW_TRANSITION','Only pending items may be acknowledged.',f.caseId)}];\n  row.queueStatus='ACKNOWLEDGED';row.acknowledgedAt=now;action='ACKNOWLEDGED';detail='Mock administrative review acknowledged.';\n } else {\n  if(status!=='ACKNOWLEDGED'||!validTime(r.acknowledgedAt))return [{json:fail(409,'INVALID_REVIEW_TRANSITION','Acknowledgement required before review.',f.caseId)}];\n  row.queueStatus='REVIEWED';row.reviewed='YES';row.acknowledgedAt=r.acknowledgedAt;row.reviewedAt=now;action='REVIEWED';detail='Mock administrative review completed; no clinical judgement.';\n }\n}\nreturn [{json:{status:req.action==='intake'?201:200,write:true,row,result:{mode:'SIMULATION_ONLY',ok:true,caseId:f.caseId,queueStatus:row.queueStatus,notificationStatus:'SIMULATED_ONLY',sent:false},event:{eventId:f.caseId+'-'+action,caseId:f.caseId,action,at:now,detail}}}];"
+      },
+      "position": [
+        780,
+        240
+      ]
+    },
+    {
+      "id": "0c5b0bff-0d5a-4dfd-b445-4c3743fbf70c",
+      "name": "Write accepted fixture?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5437db02-043d-4141-baa4-dbaf4fd13c43",
+              "leftValue": "={{ $json.write === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "id": "671f9439-4e4f-4b06-be80-ec78246d655a",
+      "name": "Prepare fixed fixture row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:$('Decide review transition').first().json.row}];"
+      },
+      "position": [
+        1300,
+        120
+      ]
+    },
+    {
+      "id": "d1192843-4848-4d87-9946-1b0f1c5e32aa",
+      "name": "Persist case and simulated outbox",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NEW_SYNTHETIC_WORKBOOK_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Cases",
+          "mode": "name"
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt",
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "caseId"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "position": [
+        1560,
+        120
+      ],
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "4f83bb8b-1d06-46c3-9fc9-2178dad0db0e",
+      "name": "Prepare event record",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{json:$('Decide review transition').first().json.event}];"
+      },
+      "position": [
+        1820,
+        240
+      ]
+    },
+    {
+      "id": "86b0854f-3348-4e99-8c01-9b064446c4f4",
+      "name": "Write isolated audit event",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "parameters": {
+        "resource": "sheet",
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "REPLACE_WITH_NEW_SYNTHETIC_WORKBOOK_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Audit",
+          "mode": "name"
+        },
+        "options": {
+          "handlingExtraData": "ignoreIt",
+          "cellFormat": "RAW"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "eventId"
+          ],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "position": [
+        2080,
+        240
+      ],
+      "executeOnce": false,
+      "alwaysOutputData": false
+    },
+    {
+      "id": "d9784bbb-e5b7-4486-a740-1a76f76dde65",
+      "name": "Return administrative result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $('Decide review transition').first().json.result }}",
+        "options": {
+          "responseCode": "={{ $('Decide review transition').first().json.status }}",
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Cache-Control",
+                "value": "private, no-store"
+              },
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "position": [
+        2340,
+        240
+      ]
+    },
+    {
+      "id": "09cf6723-2a3b-4e03-a129-0829ffc28259",
+      "name": "Safety and scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Fictional demonstration only\nOnly eight predefined fixture IDs are accepted, no clinical data/measurements or risk scoring. Owner-key protected, review queue and notification drafts are simulated. No contact, providers or real send. Sequential demo actions only; not a clinical system.",
+        "width": 1600,
+        "height": 220,
+        "color": 5
+      },
+      "position": [
+        -30,
+        -30
+      ]
+    }
+  ],
+  "connections": {
+    "Protected synthetic POST": {
+      "main": [
+        [
+          {
+            "node": "Validate synthetic request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate synthetic request": {
+      "main": [
+        [
+          {
+            "node": "Read isolated case rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read isolated case rows": {
+      "main": [
+        [
+          {
+            "node": "Decide review transition",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide review transition": {
+      "main": [
+        [
+          {
+            "node": "Write accepted fixture?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write accepted fixture?": {
+      "main": [
+        [
+          {
+            "node": "Prepare fixed fixture row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare event record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare fixed fixture row": {
+      "main": [
+        [
+          {
+            "node": "Persist case and simulated outbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Persist case and simulated outbox": {
+      "main": [
+        [
+          {
+            "node": "Prepare event record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare event record": {
+      "main": [
+        [
+          {
+            "node": "Write isolated audit event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write isolated audit event": {
+      "main": [
+        [
+          {
+            "node": "Return administrative result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": false,
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  },
+  "active": false
+}
